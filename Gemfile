@@ -18,7 +18,7 @@ end
 group :test do
   gem 'rspec', '>= 3.12', '< 4.0'
   gem 'rspec-activemodel-mocks', '>= 1.1', '< 2.0'
-  gem 'shoulda-matchers', '>= 6.0', '< 7.0'
+  gem 'shoulda-matchers', '>= 6.0', '< 9.0'
 end
 
 group :development, :test do
