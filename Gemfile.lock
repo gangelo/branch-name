@@ -175,8 +175,8 @@ GEM
       rubocop (~> 1.92)
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
-    shoulda-matchers (6.5.0)
-      activesupport (>= 5.2.0)
+    shoulda-matchers (8.0.1)
+      activesupport (>= 7.2)
     thor (1.5.0)
     thor_nested_subcommand (2.0.0)
       thor (~> 1.5)
@@ -212,7 +212,7 @@ DEPENDENCIES
   rubocop (>= 1.35, < 2.0)
   rubocop-performance (>= 1.14, < 2.0)
   rubocop-rspec (~> 3.0)
-  shoulda-matchers (>= 6.0, < 7.0)
+  shoulda-matchers (>= 6.0, < 9.0)
   yard (>= 0.9.44, < 1.0)
 
 BUNDLED WITH
