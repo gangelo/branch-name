@@ -3,6 +3,6 @@
 module Branch
   module Name
     # branch-name version
-    VERSION = '4.0.5'
+    VERSION = '5.0.0'
   end
 end

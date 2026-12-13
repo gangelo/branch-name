@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'etc'
 require_relative 'option_error'
 
 module Branch
@@ -8,6 +9,10 @@ module Branch
       # The regex used to split ticket and ticket description tokens
       # to formulate a source control branch name.
       BRANCH_NAME_REGEX = %r{[^/\w\x20]|_}
+
+      # Recognize slash-separated names already written with ordinary Git ref characters.
+      QUALIFIED_BRANCH_NAME = %r{\A(?!-)[\w-]+(?:/[\w-]+)+\z}
+      private_constant :QUALIFIED_BRANCH_NAME
 
       # The regex used to split ticket and ticket description tokens
       # to formulate a project folder based on the branch name formulated.
@@ -24,11 +29,13 @@ module Branch
       DEFAULT_PROJECT_FOLDER_TOKEN_SEPARATOR = PROJECT_FOLDER_TOKEN_SEPARATORS.first
 
       def normalize_branch_name(ticket_description, ticket)
-        formatted_branch_name = format_string_or_default
-        formatted_branch_name = formatted_branch_name.gsub('%t', ticket || '')
-        formatted_branch_name = formatted_branch_name.gsub('%d', ticket_description)
-        formatted_branch_name = formatted_branch_name.gsub('%u', Etc.getlogin)
-        normalize_token formatted_branch_name, BRANCH_NAME_REGEX, options[:separator]
+        format = format_string_or_default
+        if preserve_branch_name?(ticket_description, ticket, format)
+          return options[:downcase] ? ticket_description.downcase : ticket_description
+        end
+
+        formatted_branch_name = interpolate_branch_name(format, ticket_description, ticket)
+        normalize_token(formatted_branch_name, BRANCH_NAME_REGEX, options[:separator]).squeeze('/')
       rescue Branch::Name::OptionError => e
         raise unless block_given?
 
@@ -48,6 +55,36 @@ module Branch
 
       private
 
+      def preserve_branch_name?(description, ticket, format)
+        return false unless ticket.nil? && description.is_a?(String) && QUALIFIED_BRANCH_NAME.match?(description)
+
+        defaults = Configurable::DEFAULT_BRANCH_NAME_OPTIONS.fetch('create')
+        format == defaults.fetch('format_string') && options[:separator] == defaults.fetch('separator')
+      end
+
+      def interpolate_branch_name(format, description, ticket)
+        format.gsub(/%[tdu]/) do |placeholder|
+          case placeholder
+          when '%t' then ticket || ''
+          when '%d' then description
+          when '%u' then current_username
+          end
+        end
+      end
+
+      def normalization_command
+        return :create unless respond_to?(:current_command_chain, true)
+
+        current_command_chain.first
+      end
+
+      def current_username
+        username = Etc.getlogin.presence || ENV['USER'].presence || ENV['USERNAME'].presence
+        raise ArgumentError, 'username could not be determined for %u' unless username
+
+        username
+      end
+
       def format_string_or_default
         format_string = options[:format_string].presence ||
                         Configurable::DEFAULT_BRANCH_NAME_OPTIONS['create']['format_string']
@@ -55,7 +92,7 @@ module Branch
           raise Branch::Name::OptionError.new(
             'was called having argument [-x/--format-string] ' \
             'which did not contain %t and %d format placeholders',
-            current_command_chain.first
+            normalization_command
           )
         end
 
@@ -67,7 +104,6 @@ module Branch
         token = token.strip
           .squeeze(' ')
           .split.join(separator)
-        token = token.squeeze(separator)
         token = token.downcase if options[:downcase]
         token
       end

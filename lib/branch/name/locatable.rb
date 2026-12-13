@@ -3,6 +3,7 @@
 require 'active_support/core_ext/object/blank'
 require 'colorize'
 require 'pathname'
+require 'tmpdir'
 
 module Branch
   module Name

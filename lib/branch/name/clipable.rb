@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'English'
 require 'os'
 
 module Branch
@@ -10,10 +11,8 @@ module Branch
       def copy_to_clipboard(text)
         if OS.mac?
           copy_to_clipboard_macos text
-          true
         elsif OS.windows?
           copy_to_clipboard_windows text
-          true
         else
           false
         end
@@ -28,7 +27,10 @@ module Branch
       end
 
       def copy_to_clipboard_with(app:, text:)
-        IO.popen(app, 'w') { |pipe| pipe.puts text }
+        IO.popen(Array(app), 'w') { |pipe| pipe.puts text }
+        $CHILD_STATUS.success?
+      rescue SystemCallError, IOError
+        false
       end
     end
   end

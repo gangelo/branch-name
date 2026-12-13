@@ -19,42 +19,37 @@ Gem::Specification.new do |spec|
   spec.homepage     = 'https://github.com/gangelo/branch-name'
   spec.license      = 'MIT'
 
-  spec.required_ruby_version = Gem::Requirement.new('>= 3.2', '< 4.0')
+  spec.required_ruby_version = Gem::Requirement.new('>= 3.3', '< 4.1')
 
-  # spec.metadata["allowed_push_host"] = "TODO: Set to your gem server 'https://example.com'"
-
-  spec.metadata['homepage_uri'] = spec.homepage
+  spec.metadata['documentation_uri'] = 'https://www.rubydoc.info/gems/branch-name'
+  spec.metadata['bug_tracker_uri'] = 'https://github.com/gangelo/branch-name/issues'
   spec.metadata['source_code_uri'] = 'https://github.com/gangelo/branch-name'
   spec.metadata['changelog_uri'] = 'https://github.com/gangelo/branch-name/blob/main/CHANGELOG.md'
 
-  # Specify which files should be added to the gem when it is released.
-  # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
-  spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    `git ls-files -z`.split("\x0").reject do |f|
-      (f == __FILE__) || f.match(%r{\A(?:(?:test|spec|features)/|\.(?:git|travis|circleci)|appveyor)})
-    end
-  end
+  # RubyGems requires archive entries to be relative to the build directory.
+  spec.files = Dir.glob([
+    'lib/**/*.rb', 'sig/**/*.rbs', 'exe/branch-name', 'README.md',
+    'CHANGELOG.md', 'LICENSE.txt', 'CODE_OF_CONDUCT.md'
+  ], base: __dir__).sort
   spec.bindir = 'exe'
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ['lib']
 
-  spec.add_dependency 'activemodel', '~> 8.0', '>= 8.0.1'
-  spec.add_dependency 'activesupport', '~> 8.0', '>= 8.0.1'
+  spec.add_dependency 'activemodel', '>= 8.1.4.1', '< 9.0'
+  spec.add_dependency 'activesupport', '>= 8.1.4.1', '< 9.0'
   spec.add_dependency 'colorize', '>= 1.1.0', '< 2.0'
+  spec.add_dependency 'etc', '>= 1.4.6', '< 2.0'
   spec.add_dependency 'os', '>= 1.1', '< 2.0'
-  spec.add_dependency 'ostruct', '~> 0.6.1'
-  spec.add_dependency 'reline', '~> 0.6.0'
-  spec.add_dependency 'thor', '>= 1.2', '< 2.0'
-  spec.add_dependency 'thor_nested_subcommand', '>= 1.0', '< 2.0'
+  spec.add_dependency 'thor', '~> 1.5'
+  spec.add_dependency 'thor_nested_subcommand', '~> 2.0'
 
-  # Remove this for now.
   spec.metadata['rubygems_mfa_required'] = 'true'
   spec.post_install_message = <<~POST_INSTALL
     Thank you for installing branch-name!
 
     Run `branch-name` from your command line to get started.
 
-    View the banch-name README.md here: https://github.com/gangelo/branch-name
+    View the branch-name README.md here: https://github.com/gangelo/branch-name
     View the branch-name CHANGELOG.md: https://github.com/gangelo/branch-name/blob/main/CHANGELOG.md
 
                 *
