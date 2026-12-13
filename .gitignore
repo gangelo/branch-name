@@ -19,3 +19,15 @@
 .branch-name
 scratch*.rb
 readme.txt
+
+# Local development settings and private instructions
+/.idea/
+/.agents/
+/.codex/
+/.claude/
+AGENTS.md
+CLAUDE.md
+/docs/ai/
+.env
+.env.*
+snippets.rb

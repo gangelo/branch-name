@@ -1,10 +1,10 @@
-require:
+plugins:
   - rubocop-performance
   - rubocop-rspec
 
 AllCops:
   SuggestExtensions: false
-  TargetRubyVersion: 3.2
+  TargetRubyVersion: 3.3
   NewCops: enable
   Exclude:
     - '.git/**/*'
@@ -78,25 +78,20 @@ Layout/MultilineMethodCallIndentation:
 # Allow `debug` in tasks for now
 Lint/Debugger:
   Exclude:
-    - 'RakeFile'
+    - 'Rakefile'
 
-# A calculated magnitude based on number of assignments, branches, and
-#   conditions.
-# NOTE: This is temporarily disabled until we can eliminate existing Rubocop
-#   complaints
+# Measure assignments, branches, and conditions.
 Metrics/AbcSize:
-  Enabled: false
+  Enabled: true
 
 # Avoid long blocks with many lines.
 Metrics/BlockLength:
   Exclude:
-    - 'RakeFile'
+    - 'Rakefile'
     - 'db/seeds.rb'
     - 'spec/**/*.rb'
 
-# Avoid classes longer than 100 lines of code.
-# NOTE: This is temporarily disabled until we can eliminate existing Rubocop
-#   complaints
+# Keep classes within the shared readability limit.
 Metrics/ClassLength:
   Max: 200
   Exclude:
@@ -110,15 +105,12 @@ Metrics/CyclomaticComplexity:
 # Limit lines to 80 characters
 Layout/LineLength:
   Exclude:
-    - 'RakeFile'
+    - 'Rakefile'
     - 'spec/**/*.rb'
 
-# Avoid methods longer than 15 lines of code.
+# Keep methods within 20 lines of code.
 Metrics/MethodLength:
   Max: 20
-  AllowedMethods:
-    - swagger_path
-    - operation
 
 
 # A complexity metric geared towards measuring complexity for a human reader.
@@ -153,11 +145,11 @@ Style/FrozenStringLiteralComment:
 
 # Check for conditionals that can be replaced with guard clauses
 Style/GuardClause:
-  Enabled: false
+  Enabled: true
 
 Style/MixinUsage:
   Exclude:
-    - 'RakeFile'
+    - 'Rakefile'
 
 # Avoid multi-line method signatures.
 Style/MultilineMethodSignature:
@@ -186,3 +178,7 @@ Style/StringMethods:
 # Checks for use of parentheses around ternary conditions.
 Style/TernaryParentheses:
   EnforcedStyle: require_parentheses_when_complex
+
+# Boolean status values do not turn these public operations into predicates.
+Naming/PredicateMethod:
+  AllowedMethods: [call, copy_to_clipboard, create_config_file, delete_config_file]

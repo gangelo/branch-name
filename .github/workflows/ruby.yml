@@ -1,40 +1,50 @@
-# This workflow uses actions that are not certified by GitHub.
-# They are provided by a third-party and are governed by
-# separate terms of service, privacy policy, and support
-# documentation.
-# This workflow will download a prebuilt Ruby version, install dependencies and run tests with Rake
-# For more information see: https://github.com/marketplace/actions/setup-ruby-jruby-and-truffleruby
-
 name: Ruby
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   pull_request:
-    branches: ["main"]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    env:
+      # Native Windows Ruby requires POSIX TZ syntax.
+      TZ: EST5EDT
+      BRANCH_NAME_ENV: test
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        # Use `rbenv install -l` and only use the latest stable
-        # version of ruby.
-        ruby-version: ["3.2.6", "3.3.7", "3.4.1"]
-
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Test the latest patch of every maintained CRuby series we support.
+        ruby-version: ["3.3", "3.4", "4.0"]
     steps:
-      - uses: actions/checkout@v3
-      - name: Set timezone
-        run: sudo timedatectl set-timezone 'America/New_York'
-      - name: Run a command
-        run: date
+      - uses: actions/checkout@v7
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby-version }}
-          bundler-cache: true # runs 'bundle install' and caches installed gems automatically
-      - name: Run tests
+          bundler-cache: true
+      - name: Verify test timezone
+        run: >-
+          ruby -e 'offsets = [1, 7].map { |month| Time.local(2023, month, 15).utc_offset };
+          abort "Expected US Eastern winter/summer offsets, got #{offsets.inspect}"
+          unless offsets == [-18_000, -14_400]'
+      - name: Run tests and lint
         run: bundle exec rake
+      - name: Audit dependencies
+        if: matrix.os == 'ubuntu-latest' && matrix.ruby-version == '4.0'
+        run: bundle exec bundle-audit check --update
+      - name: Check API documentation
+        if: matrix.os == 'ubuntu-latest' && matrix.ruby-version == '4.0'
+        run: bundle exec yard doc --no-output --no-save
+      - name: Build gem
+        if: matrix.os == 'ubuntu-latest' && matrix.ruby-version == '4.0'
+        run: gem build branch-name.gemspec --output "$RUNNER_TEMP/branch-name.gem"
+      - name: Check repository and package privacy
+        if: matrix.os == 'ubuntu-latest' && matrix.ruby-version == '4.0'
+        run: ruby script/check_package.rb "$RUNNER_TEMP/branch-name.gem"

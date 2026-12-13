@@ -1,24 +1,14 @@
 # frozen_string_literal: true
 
-require 'pry-byebug'
+ENV['BRANCH_NAME_ENV'] = 'test'
+
+require 'fileutils'
+require 'tmpdir'
 require 'shoulda/matchers'
 require 'thor'
 
-require 'simplecov'
-SimpleCov.start
-
-SimpleCov.start do
-  add_filter 'spec'
-end
-
-if File.exist?('.env.test')
-  # This loads our test environment when running tests.
-  require 'dotenv'
-  Dotenv.load('.env.test')
-end
-
 require 'branch/name'
-Dir[File.join(Dir.pwd, 'spec/support/**/*.rb')].each { |f| require f }
+Dir[File.join(__dir__, 'support/**/*.rb')].each { |f| require f }
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure

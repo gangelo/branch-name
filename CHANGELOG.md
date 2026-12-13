@@ -1,3 +1,54 @@
+## [5.0.0] - Unreleased
+
+### Breaking changes
+
+- Support CRuby 3.3, 3.4 and 4.0; use Ruby 4.0.10 for development.
+- Require patched Active Model/Active Support 8.x (minimum 8.1.4.1), Thor 1.5,
+  and thor_nested_subcommand 2.x.
+- Require project file entries to be plain filenames; reject unsafe paths and
+  empty normalized project names before creating any project files or folders.
+- Reject invalid YAML option types before creating a project. Use unquoted
+  booleans for switches and quote values intended as strings.
+
+### Fixes
+
+- Load and declare `etc` explicitly, fixing the installed command crash caused
+  by `uninitialized constant Branch::Name::Normalizable::Etc`.
+- Copy nested default options before configuration customization so one command
+  cannot change defaults used by later commands.
+- Merge defaults, global and local configuration per option; preserve false
+  values and replace arrays deliberately. Treat empty files as no overrides and
+  report malformed configuration clearly.
+- Resolve `%u` only when needed and support headless username fallbacks. Substitute
+  ticket/description text literally, preserve repeated letters and multi-character
+  separators, and collapse repeated slashes in branch names regardless of the separator.
+- Preserve already formatted names such as `feat/my-branch` when using the
+  default format and separator without a ticket.
+- Load `tmpdir` explicitly so the temporary-folder helper works in a fresh process.
+- Reject NUL bytes in project filenames before creating folders or files.
+- Report invalid format placeholders through the CLI error path instead of calling
+  an unavailable Thor method from the naming service.
+- Base clipboard success on the actual subprocess result and tolerate unavailable
+  or failed clipboard tools without losing the generated branch name.
+- Close configuration files after reading and preserve existing project files and
+  symlinks.
+
+### Maintenance
+
+- Refresh dependencies and lockfile platforms; remove unused OpenStruct/Reline
+  runtime dependencies and SimpleCov.
+- Remove the redundant global `say_error` patch now provided by Thor 1.5.
+- Isolate test directories and clipboard behavior; add regressions for failure,
+  configuration precedence, normalization and project data preservation.
+- Enable ABC and guard-clause checks; simplify CLI/project methods and remove the
+  long-method exemption from `create`.
+- Test supported Ruby series on Linux, macOS and Windows with frozen dependencies,
+  advisory/documentation/package checks and portable timezone verification.
+- Allowlist public package files and guard against tracking private development
+  settings; update compatibility, examples, development and release documentation.
+- Resolve the package allowlist from the gemspec directory so a build from the
+  wrong directory fails instead of silently producing an empty archive.
+
 ## ['4.0.5'] - 2025-01-06
 
 Changes

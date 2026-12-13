@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'active_support/core_ext/object/deep_dup'
 require 'colorize'
 require 'fileutils'
 require 'yaml'
@@ -14,7 +15,7 @@ module Branch
 
       CONFIG_FILENAME = '.branch-name'
 
-      # rubocop:disable Style/StringHashKeys - YAML writing/loading necessitates this
+      # rubocop:disable-next Style/StringHashKeys -- YAML writing/loading necessitates this
       DEFAULT_BRANCH_NAME_OPTIONS = {
         'create' => {
           'downcase' => false,
@@ -26,7 +27,6 @@ module Branch
           'interactive' => true
         }
       }.freeze
-      # rubocop:enable Style/StringHashKeys
 
       def global_config_file
         File.join(Locatable.global_folder, CONFIG_FILENAME)
@@ -45,14 +45,14 @@ module Branch
       end
 
       def create_global_config_file!
-        create_options = DEFAULT_BRANCH_NAME_OPTIONS
+        create_options = DEFAULT_BRANCH_NAME_OPTIONS.deep_dup
         yield create_options if block_given?
         create_config_file global_config_file, create_options: create_options
         print_global_config_file
       end
 
       def create_local_config_file!
-        create_options = DEFAULT_BRANCH_NAME_OPTIONS
+        create_options = DEFAULT_BRANCH_NAME_OPTIONS.deep_dup
         yield create_options if block_given?
         create_config_file local_config_file, create_options: create_options
         print_local_config_file
@@ -119,7 +119,7 @@ module Branch
       end
 
       def print_config_file(config_file)
-        hash = YAML.safe_load(File.open(config_file))
+        hash = YAML.safe_load_file(config_file)
         say hash.to_yaml.gsub("\n-", "\n\n-"), SUCCESS
       end
     end

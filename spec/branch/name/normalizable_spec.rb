@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-PROJECT_FOLDER_TOKEN_SEPARATORS = Branch::Name::Normalizable::PROJECT_FOLDER_TOKEN_SEPARATORS
-DEFAULT_PROJECT_FOLDER_TOKEN_SEPARATOR = Branch::Name::Normalizable::DEFAULT_PROJECT_FOLDER_TOKEN_SEPARATOR
 
 RSpec.describe Branch::Name::Normalizable, type: :module do
   subject(:normalized_branch_name) do
@@ -156,10 +154,10 @@ RSpec.describe Branch::Name::Normalizable, type: :module do
     it do
       # Sanity check; make sure we account for all separators in our
       # below tests.
-      expect(PROJECT_FOLDER_TOKEN_SEPARATORS).to eq %w[- _]
+      expect(Branch::Name::Normalizable::PROJECT_FOLDER_TOKEN_SEPARATORS).to eq %w[- _]
     end
 
-    context 'when the separator (-s) is included in Normalizable::PROJECT_FOLDER_TOKEN_SEPARATORS' do
+    context 'when the separator (-s) is included in Normalizable::Branch::Name::Normalizable::PROJECT_FOLDER_TOKEN_SEPARATORS' do
       context 'when an underscore (_)' do
         let(:options) { default_options.merge({ separator: '_' }) }
         let(:folder_name) { 'TICKET_12345_Ticket_Description' }
@@ -175,10 +173,10 @@ RSpec.describe Branch::Name::Normalizable, type: :module do
       end
     end
 
-    context 'when the separator (-s) is NOT included in Normalizable::PROJECT_FOLDER_TOKEN_SEPARATORS' do
-      let(:options) { default_options.merge({ separator: DEFAULT_PROJECT_FOLDER_TOKEN_SEPARATOR }) }
+    context 'when the separator (-s) is NOT included in Normalizable::Branch::Name::Normalizable::PROJECT_FOLDER_TOKEN_SEPARATORS' do
+      let(:options) { default_options.merge({ separator: Branch::Name::Normalizable::DEFAULT_PROJECT_FOLDER_TOKEN_SEPARATOR }) }
       let(:folder_name) do
-        'TICKET#12345#Ticket#Description'.gsub('#', DEFAULT_PROJECT_FOLDER_TOKEN_SEPARATOR)
+        'TICKET#12345#Ticket#Description'.gsub('#', Branch::Name::Normalizable::DEFAULT_PROJECT_FOLDER_TOKEN_SEPARATOR)
       end
 
       it_behaves_like 'it formats the folder name properly'
